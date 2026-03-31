@@ -1,0 +1,15 @@
+{
+    "name": "tech/monitor",
+    "type": "library",
+    "autoload": {
+        "psr-4": {
+            "Tech\\Monitor\\": "src/"
+        }
+    },
+    "authors": [
+        {
+            "name": "Vlados"
+        }
+    ],
+    "require": {}
+}

@@ -1,0 +1,15 @@
+{
+    "name": "tech/page-builder",
+    "type": "library",
+    "autoload": {
+        "psr-4": {
+            "Tech\\Page\\Builder\\": "src/"
+        }
+    },
+    "authors": [
+        {
+            "name": "Vlados"
+        }
+    ],
+    "require": {}
+}

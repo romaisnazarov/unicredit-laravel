@@ -1,0 +1,9 @@
+<div
+    data-controller="page_tree"
+    data-page_tree-api-get-tree-value="{{$api_get_tree}}"
+    data-page_tree-api-sorting-value="{{$api_sorting}}"
+    data-page_tree-api-sort-model-value="{{$model_sort}}"
+    data-page_tree-api-tree-move-value="{{$api_tree_move}}"
+    data-page_tree-csrf-value="{{csrf_token()}}"
+    class="mt-4"
+></div>

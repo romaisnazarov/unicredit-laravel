@@ -1,0 +1,455 @@
+<?php
+
+declare(strict_types=1);
+
+use Illuminate\Database\Migrations\Migration;
+
+return new class () extends Migration {
+    public function up(): void
+    {
+        app(Tech\Page\Builder\ContentMigrations\MenuMigration::class)
+            ->setMigrationAttachmentsPath($this->getAttachmentPath())
+            ->up($this->getMigrationData());
+    }
+
+    public function down(): void
+    {
+        app(Tech\Page\Builder\ContentMigrations\MenuMigration::class)
+            ->setMigrationAttachmentsPath($this->getAttachmentPath())
+            ->down($this->getMigrationData());
+    }
+
+    protected function getAttachmentPath(): string
+    {
+        return implode('/', [
+            __DIR__,
+            'attachments',
+            basename(__FILE__, '.php')
+        ]);
+    }
+
+    protected function getMigrationData(): array
+    {
+        return [
+            'version' => '0.0.2',
+            'items' => [
+                0 => [
+                    'id' => '9e1173a3-c30a-4775-98eb-a0f61569bed6',
+                    'active' => true,
+                    'sort' => 510,
+                    'url' => '/zaemschikam/avtokredit',
+                    'menu_type_id' => '9e116992-42e9-4f75-895c-05600468cff6',
+                    'parent_id' => '9e116bc4-cbd3-413c-b692-c30a687e51ae',
+                    'icon' => null,
+                    'cnt_columns' => null,
+                    'in_column' => 1,
+                    'is_link' => true,
+                    'is_bold' => true,
+                ],
+                1 => [
+                    'id' => '9e1173d0-779b-4f91-8ddc-7aac4da9f088',
+                    'active' => true,
+                    'sort' => 540,
+                    'url' => '/{locale}/zaemschikam/ipoteka/',
+                    'menu_type_id' => '9e116992-42e9-4f75-895c-05600468cff6',
+                    'parent_id' => '9e116bc4-cbd3-413c-b692-c30a687e51ae',
+                    'icon' => null,
+                    'cnt_columns' => null,
+                    'in_column' => 3,
+                    'is_link' => true,
+                    'is_bold' => true,
+                ],
+                2 => [
+                    'id' => '9e11730e-982b-465d-8842-6e90f853ce29',
+                    'active' => true,
+                    'sort' => 500,
+                    'url' => '/zaemschikam/potrebitelskiy-kredit',
+                    'menu_type_id' => '9e116992-42e9-4f75-895c-05600468cff6',
+                    'parent_id' => '9e116bc4-cbd3-413c-b692-c30a687e51ae',
+                    'icon' => null,
+                    'cnt_columns' => null,
+                    'in_column' => 1,
+                    'is_link' => true,
+                    'is_bold' => true,
+                ],
+                3 => [
+                    'id' => '9e1173f5-dcdb-47d1-abe4-18c2b4c58564',
+                    'active' => true,
+                    'sort' => 560,
+                    'url' => '/zaemschikam/kak-pogashat-kredit',
+                    'menu_type_id' => '9e116992-42e9-4f75-895c-05600468cff6',
+                    'parent_id' => '9e116bc4-cbd3-413c-b692-c30a687e51ae',
+                    'icon' => null,
+                    'cnt_columns' => null,
+                    'in_column' => 4,
+                    'is_link' => true,
+                    'is_bold' => true,
+                ],
+                4 => [
+                    'id' => '7a8b9c0d-e1f2-4a3b-b5c6-d7e8f9a0b1c2',
+                    'active' => true,
+                    'sort' => 520,
+                    'url' => '/zaemschikam/pomosch-po-deystvuyuschemu-kreditu/restrukturizatsiya-kredita',
+                    'menu_type_id' => '9e116992-42e9-4f75-895c-05600468cff6',
+                    'parent_id' => '9e1173bb-87da-4d97-8572-6bf75689c54d',
+                    'icon' => null,
+                    'cnt_columns' => null,
+                    'in_column' => 1,
+                    'is_link' => true,
+                    'is_bold' => false,
+                ],
+                5 => [
+                    'id' => '9a8b7c6d-5e4f-3a2b-1c0d-9e8f7a6b5c4d',
+                    'active' => true,
+                    'sort' => 530,
+                    'url' => '/zaemschikam/pomosch-po-deystvuyuschemu-kreditu/insurance',
+                    'menu_type_id' => '9e116992-42e9-4f75-895c-05600468cff6',
+                    'parent_id' => '9e1173bb-87da-4d97-8572-6bf75689c54d',
+                    'icon' => null,
+                    'cnt_columns' => null,
+                    'in_column' => 1,
+                    'is_link' => true,
+                    'is_bold' => false,
+                ],
+                6 => [
+                    'id' => '9e1173bb-87da-4d97-8572-6bf75689c54d',
+                    'active' => true,
+                    'sort' => 530,
+                    'url' => '/zaemschikam/pomosch-po-deystvuyuschemu-kreditu',
+                    'menu_type_id' => '9e116992-42e9-4f75-895c-05600468cff6',
+                    'parent_id' => '9e116bc4-cbd3-413c-b692-c30a687e51ae',
+                    'icon' => null,
+                    'cnt_columns' => null,
+                    'in_column' => 2,
+                    'is_link' => true,
+                    'is_bold' => true,
+                ],
+                7 => [
+                    'id' => '683298c7-da24-43a8-bdc5-f94eec96a6e4',
+                    'active' => true,
+                    'sort' => 510,
+                    'url' => '/zaemschikam/pomosch-po-deystvuyuschemu-kreditu/kreditniye-kanikuli-353fz',
+                    'menu_type_id' => '9e116992-42e9-4f75-895c-05600468cff6',
+                    'parent_id' => '9e1173bb-87da-4d97-8572-6bf75689c54d',
+                    'icon' => null,
+                    'cnt_columns' => null,
+                    'in_column' => 1,
+                    'is_link' => true,
+                    'is_bold' => false,
+                ],
+                8 => [
+                    'id' => '9e117123-7ac2-431f-b772-664408962c21',
+                    'active' => true,
+                    'sort' => 520,
+                    'url' => '/vklady-i-investitsii/vklady-v-rublyah-dlya-fizicheskih-lits-pod-protsent/deposits-insurance',
+                    'menu_type_id' => '9e116992-42e9-4f75-895c-05600468cff6',
+                    'parent_id' => '9e116f48-cfac-4262-9943-6aecf5c8e448',
+                    'icon' => null,
+                    'cnt_columns' => null,
+                    'in_column' => 1,
+                    'is_link' => true,
+                    'is_bold' => false,
+                ],
+                9 => [
+                    'id' => '9e116f48-cfac-4262-9943-6aecf5c8e448',
+                    'active' => true,
+                    'sort' => 510,
+                    'url' => '/vklady-i-investitsii/vklady-v-rublyah-dlya-fizicheskih-lits-pod-protsent',
+                    'menu_type_id' => '9e116992-42e9-4f75-895c-05600468cff6',
+                    'parent_id' => '9e116b9c-f444-49c8-bfd6-b6ecb8365045',
+                    'icon' => null,
+                    'cnt_columns' => null,
+                    'in_column' => 2,
+                    'is_link' => true,
+                    'is_bold' => true,
+                ],
+                10 => [
+                    'id' => '9e11709f-e73a-41c8-a4a7-a7a730591aac',
+                    'active' => true,
+                    'sort' => 500,
+                    'url' => '/vklady-i-investitsii/vklady-v-rublyah-dlya-fizicheskih-lits-pod-protsent',
+                    'menu_type_id' => '9e116992-42e9-4f75-895c-05600468cff6',
+                    'parent_id' => '9e116f48-cfac-4262-9943-6aecf5c8e448',
+                    'icon' => null,
+                    'cnt_columns' => null,
+                    'in_column' => 1,
+                    'is_link' => true,
+                    'is_bold' => false,
+                ],
+                11 => [
+                    'id' => '9e11759b-7123-474d-9c0e-48a83ad5525d',
+                    'active' => true,
+                    'sort' => 500,
+                    'url' => '/perevody/raschetno-kassovoe-obsluzhivanie-rko-dlya-fizicheskih-lits/operatsii-po-schetam',
+                    'menu_type_id' => '9e116992-42e9-4f75-895c-05600468cff6',
+                    'parent_id' => '9e11757d-212c-4075-bcf2-87c49d0a5067',
+                    'icon' => null,
+                    'cnt_columns' => null,
+                    'in_column' => 1,
+                    'is_link' => true,
+                    'is_bold' => false,
+                ],
+                12 => [
+                    'id' => '9e1175bb-3a95-46f8-963f-71e01f5903ed',
+                    'active' => true,
+                    'sort' => 520,
+                    'url' => '/perevody/raschetno-kassovoe-obsluzhivanie-rko-dlya-fizicheskih-lits/valyutno-obmennye-operatsii',
+                    'menu_type_id' => '9e116992-42e9-4f75-895c-05600468cff6',
+                    'parent_id' => '9e11757d-212c-4075-bcf2-87c49d0a5067',
+                    'icon' => null,
+                    'cnt_columns' => null,
+                    'in_column' => 1,
+                    'is_link' => true,
+                    'is_bold' => false,
+                ],
+                13 => [
+                    'id' => '9e11757d-212c-4075-bcf2-87c49d0a5067',
+                    'active' => true,
+                    'sort' => 500,
+                    'url' => '/perevody/raschetno-kassovoe-obsluzhivanie-rko-dlya-fizicheskih-lits',
+                    'menu_type_id' => '9e116992-42e9-4f75-895c-05600468cff6',
+                    'parent_id' => '9e116c3e-de35-4f51-af6f-e4e551822fa5',
+                    'icon' => null,
+                    'cnt_columns' => null,
+                    'in_column' => 1,
+                    'is_link' => true,
+                    'is_bold' => true,
+                ],
+                14 => [
+                    'id' => '9e117867-ebd3-4eb2-8642-f452ef5daf0b',
+                    'active' => true,
+                    'sort' => 500,
+                    'url' => '/onlayn-bank/distantsionnoe-obsluzhivanie',
+                    'menu_type_id' => '9e116992-42e9-4f75-895c-05600468cff6',
+                    'parent_id' => '9e116c69-4726-4860-8bea-70c39cccc485',
+                    'icon' => null,
+                    'cnt_columns' => null,
+                    'in_column' => 1,
+                    'is_link' => true,
+                    'is_bold' => true,
+                ],
+                15 => [
+                    'id' => '9e1176f2-17eb-4d49-82c6-40e162d88a63',
+                    'active' => true,
+                    'sort' => 520,
+                    'url' => '/servisy/pogashenie-kredita',
+                    'menu_type_id' => '9e116992-42e9-4f75-895c-05600468cff6',
+                    'parent_id' => '9e116c52-516b-4ba2-a7c1-0039a88bb23d',
+                    'icon' => 'loans',
+                    'cnt_columns' => null,
+                    'in_column' => 1,
+                    'is_link' => true,
+                    'is_bold' => true,
+                ],
+                16 => [
+                    'id' => '9e1176d2-f47a-41f8-86cc-bd6768de70ad',
+                    'active' => true,
+                    'sort' => 510,
+                    'url' => '/servisy/perevod-s-karty-na-kartu',
+                    'menu_type_id' => '9e116992-42e9-4f75-895c-05600468cff6',
+                    'parent_id' => '9e116c52-516b-4ba2-a7c1-0039a88bb23d',
+                    'icon' => 'cards',
+                    'cnt_columns' => null,
+                    'in_column' => 1,
+                    'is_link' => true,
+                    'is_bold' => true,
+                ],
+                17 => [
+                    'id' => '9e1176b5-81ab-4824-ab55-8d405388df50',
+                    'active' => true,
+                    'sort' => 500,
+                    'url' => '/servisy/kursy-valyut',
+                    'menu_type_id' => '9e116992-42e9-4f75-895c-05600468cff6',
+                    'parent_id' => '9e116c52-516b-4ba2-a7c1-0039a88bb23d',
+                    'icon' => 'exchange',
+                    'cnt_columns' => null,
+                    'in_column' => 1,
+                    'is_link' => true,
+                    'is_bold' => true,
+                ],
+            ],
+            'translations' => [
+                0 => [
+                    'title' => 'Вклады',
+                    'locale' => 'ru',
+                    'menu_id' => '9e116f48-cfac-4262-9943-6aecf5c8e448',
+                ],
+                1 => [
+                    'title' => 'Вклад Prime',
+                    'locale' => 'ru',
+                    'menu_id' => '9e11709f-e73a-41c8-a4a7-a7a730591aac',
+                ],
+                2 => [
+                    'title' => 'Страхование вкладов',
+                    'locale' => 'ru',
+                    'menu_id' => '9e117123-7ac2-431f-b772-664408962c21',
+                ],
+                3 => [
+                    'title' => 'Потребительский кредит',
+                    'locale' => 'ru',
+                    'menu_id' => '9e11730e-982b-465d-8842-6e90f853ce29',
+                ],
+                4 => [
+                    'title' => 'Автокредит',
+                    'locale' => 'ru',
+                    'menu_id' => '9e1173a3-c30a-4775-98eb-a0f61569bed6',
+                ],
+                5 => [
+                    'title' => 'Помощь по кредиту',
+                    'locale' => 'ru',
+                    'menu_id' => '9e1173bb-87da-4d97-8572-6bf75689c54d',
+                ],
+                6 => [
+                    'title' => 'Ипотека',
+                    'locale' => 'ru',
+                    'menu_id' => '9e1173d0-779b-4f91-8ddc-7aac4da9f088',
+                ],
+                7 => [
+                    'title' => 'Погасить кредит',
+                    'locale' => 'ru',
+                    'menu_id' => '9e1173f5-dcdb-47d1-abe4-18c2b4c58564',
+                ],
+                8 => [
+                    'title' => 'Операции по счетам',
+                    'locale' => 'ru',
+                    'menu_id' => '9e11759b-7123-474d-9c0e-48a83ad5525d',
+                ],
+                9 => [
+                    'title' => 'Валютно-обменные операции',
+                    'locale' => 'ru',
+                    'menu_id' => '9e1175bb-3a95-46f8-963f-71e01f5903ed',
+                ],
+                10 => [
+                    'title' => 'Курсы валют',
+                    'locale' => 'ru',
+                    'menu_id' => '9e1176b5-81ab-4824-ab55-8d405388df50',
+                ],
+                11 => [
+                    'title' => 'Перевод с карты на карту',
+                    'locale' => 'ru',
+                    'menu_id' => '9e1176d2-f47a-41f8-86cc-bd6768de70ad',
+                ],
+                12 => [
+                    'title' => 'Погашение кредита',
+                    'locale' => 'ru',
+                    'menu_id' => '9e1176f2-17eb-4d49-82c6-40e162d88a63',
+                ],
+                13 => [
+                    'title' => 'Дистанционное банковское обслуживание',
+                    'locale' => 'ru',
+                    'menu_id' => '9e117867-ebd3-4eb2-8642-f452ef5daf0b',
+                ],
+                14 => [
+                    'title' => 'Deposits',
+                    'locale' => 'en',
+                    'menu_id' => '9e116f48-cfac-4262-9943-6aecf5c8e448',
+                ],
+                15 => [
+                    'title' => 'The Prime Contribution',
+                    'locale' => 'en',
+                    'menu_id' => '9e11709f-e73a-41c8-a4a7-a7a730591aac',
+                ],
+                16 => [
+                    'title' => 'Deposit insurance',
+                    'locale' => 'en',
+                    'menu_id' => '9e117123-7ac2-431f-b772-664408962c21',
+                ],
+                17 => [
+                    'title' => 'Consumer credit',
+                    'locale' => 'en',
+                    'menu_id' => '9e11730e-982b-465d-8842-6e90f853ce29',
+                ],
+                18 => [
+                    'title' => 'Car loan',
+                    'locale' => 'en',
+                    'menu_id' => '9e1173a3-c30a-4775-98eb-a0f61569bed6',
+                ],
+                19 => [
+                    'title' => 'Loan assistance',
+                    'locale' => 'en',
+                    'menu_id' => '9e1173bb-87da-4d97-8572-6bf75689c54d',
+                ],
+                20 => [
+                    'title' => 'Mortgage',
+                    'locale' => 'en',
+                    'menu_id' => '9e1173d0-779b-4f91-8ddc-7aac4da9f088',
+                ],
+                21 => [
+                    'title' => 'Repay the loan',
+                    'locale' => 'en',
+                    'menu_id' => '9e1173f5-dcdb-47d1-abe4-18c2b4c58564',
+                ],
+                22 => [
+                    'title' => 'Cash settlement service',
+                    'locale' => 'en',
+                    'menu_id' => '9e11757d-212c-4075-bcf2-87c49d0a5067',
+                ],
+                23 => [
+                    'title' => 'Account transactions',
+                    'locale' => 'en',
+                    'menu_id' => '9e11759b-7123-474d-9c0e-48a83ad5525d',
+                ],
+                24 => [
+                    'title' => 'Currency exchange operations',
+                    'locale' => 'en',
+                    'menu_id' => '9e1175bb-3a95-46f8-963f-71e01f5903ed',
+                ],
+                25 => [
+                    'title' => 'Exchange rates',
+                    'locale' => 'en',
+                    'menu_id' => '9e1176b5-81ab-4824-ab55-8d405388df50',
+                ],
+                26 => [
+                    'title' => 'Transfer from card to card',
+                    'locale' => 'en',
+                    'menu_id' => '9e1176d2-f47a-41f8-86cc-bd6768de70ad',
+                ],
+                27 => [
+                    'title' => 'Repayment of the loan',
+                    'locale' => 'en',
+                    'menu_id' => '9e1176f2-17eb-4d49-82c6-40e162d88a63',
+                ],
+                28 => [
+                    'title' => 'The mobile app',
+                    'locale' => 'en',
+                    'menu_id' => '9e117867-ebd3-4eb2-8642-f452ef5daf0b',
+                ],
+                29 => [
+                    'title' => 'Credit holidays',
+                    'locale' => 'en',
+                    'menu_id' => '683298c7-da24-43a8-bdc5-f94eec96a6e4',
+                ],
+                30 => [
+                    'title' => 'Restructuring',
+                    'locale' => 'en',
+                    'menu_id' => '7a8b9c0d-e1f2-4a3b-b5c6-d7e8f9a0b1c2',
+                ],
+                31 => [
+                    'title' => 'Insurance companies',
+                    'locale' => 'en',
+                    'menu_id' => '9a8b7c6d-5e4f-3a2b-1c0d-9e8f7a6b5c4d',
+                ],
+                32 => [
+                    'title' => 'Реструктуризация',
+                    'locale' => 'ru',
+                    'menu_id' => '7a8b9c0d-e1f2-4a3b-b5c6-d7e8f9a0b1c2',
+                ],
+                33 => [
+                    'title' => 'Страховые компании',
+                    'locale' => 'ru',
+                    'menu_id' => '9a8b7c6d-5e4f-3a2b-1c0d-9e8f7a6b5c4d',
+                ],
+                34 => [
+                    'title' => 'Кредитные каникулы',
+                    'locale' => 'ru',
+                    'menu_id' => '683298c7-da24-43a8-bdc5-f94eec96a6e4',
+                ],
+                35 => [
+                    'title' => 'Расчетно-кассовое обслуживание',
+                    'locale' => 'ru',
+                    'menu_id' => '9e11757d-212c-4075-bcf2-87c49d0a5067',
+                ],
+            ],
+        ];
+    }
+};

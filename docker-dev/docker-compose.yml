@@ -1,0 +1,371 @@
+services:
+    postgres-global:
+        image: postgres:16.2
+        container_name: postgres-global
+        env_file: ../.env
+        environment:
+            POSTGRES_DB: ${DB_DATABASE}
+            POSTGRES_USER: ${DB_USERNAME}
+            POSTGRES_PASSWORD: ${DB_PASSWORD}
+        ports:
+            - "5432:5432"
+        volumes:
+            - postgres-global-data:/var/lib/postgresql/data
+        networks:
+            - global-network
+
+    # -------------------
+    # DC1
+    # -------------------
+
+    angie-dc1:
+        build:
+            context: ../docker/angie
+            dockerfile: Dockerfile
+        container_name: angie-dc1
+        depends_on: [ public-dc1, private-dc1]
+        volumes:
+            - ./angie/templates/dc1.conf.template:/etc/angie/http.d/dc1.conf
+            - ./angie/angie.conf:/etc/angie/angie.conf
+            - ./angie/ssl:/etc/angie/ssl
+            - angie_pages_cache-dc1:/var/cache/nginx/pages
+            - ../public:/var/www/app/public
+            - ./angie/htpasswd:/etc/angie/htpasswd
+            - ../storage/app/public:/var/www/app/storage/app/public
+        expose: [ "8080", "8443" ]
+        ports:
+            -   "8081:8080"
+        environment:
+            DC_NAME: dc1
+            ALL_DC_NAMES: dc1,dc2
+        networks: [ dc1-network, global-network ]
+        deploy:
+            resources:
+                limits:
+                    cpus: '1'
+                    memory: 128M
+                reservations:
+                    cpus: '1'
+                    memory: 128M
+
+    public-dc1:
+        <<: &php-fpm-service
+            build:
+                context: ./php-fpm
+                dockerfile: Dockerfile
+                args:
+                    PUID: ${PUID}
+                    PGID: ${PGID}
+                    APP_ENV: ${APP_ENV}
+                    XDEBUG: ${XDEBUG}
+            env_file: ../.env
+            volumes:
+                - ./php-fpm/www.conf:/usr/local/etc/php-fpm.d/www.conf
+                - ../:/var/www/app
+        container_name: public-dc1
+        environment:
+            APP_SCOPE: public
+            DB_HOST: postgres-global
+            DC_NAME: dc1
+            ALL_DC_NAMES: dc1,dc2
+            LOG_ELASTIC_HOSTS: http://opensearch-dc1:9200
+            LOG_ELASTIC_INDEX_NAME: public_dc1
+            LOG_ELASTIC_LOG_LEVEL: debug
+            REDIS_PWS_HOST: redis-dc1
+            OS_HOSTS: http://opensearch-dc1:9200
+        networks: [ dc1-network, global-network ]
+
+    private-dc1:
+        <<: *php-fpm-service
+        container_name: private-dc1
+        environment:
+            APP_SCOPE: private
+            DB_HOST: postgres-global
+            DC_NAME: dc1
+            ALL_DC_NAMES: dc1,dc2
+            LOG_ELASTIC_HOSTS: http://opensearch-dc1:9200
+            LOG_ELASTIC_INDEX_NAME: private-dc1
+            LOG_ELASTIC_LOG_LEVEL: debug
+            REDIS_PWS_HOST: redis-dc1
+            OS_HOSTS: http://opensearch-dc1:9200
+        networks: [ dc1-network, global-network ]
+
+    worker-base: &worker-base
+        build:
+            context: ./php-cli
+            dockerfile: Dockerfile
+            args:
+                PUID: ${PUID}
+                PGID: ${PGID}
+        env_file: ../.env
+        volumes:
+            - ../:/var/www/app
+        extra_hosts:
+            - "test-login.intranet:195.19.95.8"
+            - "artifactory.intranet:195.19.95.12"
+
+    queue_worker-dc1:
+        <<: *worker-base
+        container_name: queue_worker-dc1
+        command: [ "php", "artisan", "queue:work:with-metrics", "--queue=default", "--verbose", "--tries=3", "--timeout=90", "--memory=512"]
+        restart: always
+        networks: [ dc1-network, global-network ]
+        environment:
+            ALL_DC_NAMES: dc1,dc2
+            DC_NAME: dc1
+            APP_SCOPE: full
+            DB_HOST: postgres-global
+            LOG_ELASTIC_LOG_LEVEL: debug
+            LOG_ELASTIC_HOSTS: http://opensearch-dc1:9200
+            LOG_ELASTIC_INDEX_NAME: queue_worker-dc1
+            REDIS_PWS_HOST: redis-dc1
+            OS_HOSTS: http://opensearch-dc1:9200
+
+
+    scheduler-dc1:
+        <<: *worker-base
+        container_name: queue_worker-scheduler-dc1
+        command: >
+            sh -c "while :; do php artisan schedule:run --verbose --no-interaction; sleep 60; done"
+        restart: always
+        networks: [ dc1-network, global-network ]
+        environment:
+            ALL_DC_NAMES: dc1,dc2
+            DC_NAME: dc1
+            APP_SCOPE: full
+            DB_HOST: postgres-global
+            LOG_ELASTIC_LOG_LEVEL: debug
+            LOG_ELASTIC_HOSTS: http://opensearch-dc1:9200
+            LOG_ELASTIC_INDEX_NAME: scheduler-dc1
+            REDIS_PWS_HOST: redis-dc1
+            OS_HOSTS: http://opensearch-dc1:9200
+
+
+    cli-dc1:
+        <<: *worker-base
+        container_name: cli-dc1
+        networks: [ dc1-network, global-network ]
+        environment:
+            ALL_DC_NAMES: dc1,dc2
+            DC_NAME: dc1
+            APP_SCOPE: full
+            DB_HOST: postgres-global
+            LOG_ELASTIC_LOG_LEVEL: debug
+            LOG_ELASTIC_HOSTS: http://opensearch-dc1:9200
+            LOG_ELASTIC_INDEX_NAME: cli-dc1
+            REDIS_PWS_HOST: redis-dc1
+            OS_HOSTS: http://opensearch-dc1:9200
+
+    redis-dc1:
+        image: redis:8.0.3
+        container_name: redis-dc1
+        command: [ "redis-server", "--appendonly", "yes" ]
+        volumes:
+            - redis-dc1-data:/data
+        networks: [ dc1-network ]
+
+    opensearch-dc1:
+        image: opensearchproject/opensearch:2.19.0
+        container_name: opensearch-dc1
+        environment:
+            - cluster.name=dc1_cluster
+            - discovery.type=single-node
+            - bootstrap.memory_lock=true
+            - "DISABLE_SECURITY_PLUGIN=true"
+            - OPENSEARCH_INITIAL_ADMIN_PASSWORD=${OS_PASSWORD}
+            - DISABLE_SECURITY_DASHBOARDS_PLUGIN=true
+        volumes:
+            - opensearch-dc1-data:/usr/share/open_search/data
+        networks: [ dc1-network ]
+
+    # -------------------
+    # DC2 (копия DC1)
+    # -------------------
+
+    angie-dc2:
+        build:
+            context: ./angie
+            dockerfile: Dockerfile
+        container_name: angie-dc2
+        depends_on: [ public-dc1, private-dc1 ]
+        volumes:
+            - ./angie/templates/dc2.conf.template:/etc/angie/http.d/dc2.conf
+            - ./angie/htpasswd:/etc/angie/htpasswd
+            - ./angie/ssl:/etc/angie/ssl
+            - angie_pages_cache-dc2:/var/cache/nginx/pages
+            - ../public:/var/www/app/public
+            - ../storage/app/public:/var/www/app/storage/app/public
+        environment:
+            DC_NAME: dc2
+            ALL_DC_NAMES: dc1,dc2
+        networks: [ dc2-network, global-network ]
+
+    public-dc2:
+        <<: *php-fpm-service
+        container_name: public-dc2
+        environment:
+            APP_SCOPE: public
+            DB_HOST: postgres-global
+            DC_NAME: dc2
+            ALL_DC_NAMES: dc1,dc2
+            LOG_ELASTIC_HOSTS: http://opensearch-dc2:9200
+            LOG_ELASTIC_INDEX_NAME: public-dc2
+            LOG_ELASTIC_LOG_LEVEL: debug
+            REDIS_PWS_HOST: redis-dc2
+            OS_HOSTS: http://opensearch-dc2:9200
+        networks: [ dc2-network, global-network ]
+
+    private-dc2:
+        <<: *php-fpm-service
+        container_name: private-dc2
+        environment:
+            APP_SCOPE: private
+            DB_HOST: postgres-global
+            DC_NAME: dc2
+            ALL_DC_NAMES: dc1,dc2
+            LOG_ELASTIC_HOSTS: http://opensearch-dc2:9200
+            LOG_ELASTIC_INDEX_NAME: private-dc2
+            LOG_ELASTIC_LOG_LEVEL: debug
+            REDIS_PWS_HOST: redis-dc2
+            OS_HOSTS: http://opensearch-dc2:9200
+        networks: [ dc2-network, global-network ]
+
+    queue_worker-dc2:
+        <<: *worker-base
+        container_name: queue_worker-dc2
+        command: [ "php", "artisan", "queue:work:with-metrics", "--queue=default", "--verbose", "--tries=3", "--timeout=90", "--memory=512"]
+        restart: always
+        networks: [ dc2-network, global-network ]
+        environment:
+            ALL_DC_NAMES: dc1,dc2
+            DC_NAME: dc2
+            APP_SCOPE: full
+            DB_HOST: postgres-global
+            LOG_ELASTIC_LOG_LEVEL: debug
+            LOG_ELASTIC_HOSTS: http://opensearch-dc2:9200
+            LOG_ELASTIC_INDEX_NAME: queue_worker-dc2
+            REDIS_PWS_HOST: redis-dc2
+            OS_HOSTS: http://opensearch-dc2:9200
+
+    scheduler-dc2:
+        <<: *worker-base
+        container_name: queue_worker-scheduler-dc2
+        command: >
+            sh -c "while :; do php artisan schedule:run --verbose --no-interaction; sleep 60; done"
+        restart: always
+        networks: [ dc2-network, global-network ]
+        environment:
+            ALL_DC_NAMES: dc1,dc2
+            DC_NAME: dc2
+            APP_SCOPE: full
+            DB_HOST: postgres-global
+            LOG_ELASTIC_LOG_LEVEL: debug
+            LOG_ELASTIC_HOSTS: http://opensearch-dc2:9200
+            LOG_ELASTIC_INDEX_NAME: scheduler-dc2
+            REDIS_PWS_HOST: redis-dc2
+            OS_HOSTS: http://opensearch-dc2:9200
+
+
+    cli-dc2:
+        <<: *worker-base
+        container_name: cli-dc2
+        networks: [ dc2-network, global-network ]
+        environment:
+            ALL_DC_NAMES: dc1,dc2
+            DC_NAME: dc2
+            APP_SCOPE: full
+            DB_HOST: postgres-global
+            LOG_ELASTIC_LOG_LEVEL: debug
+            LOG_ELASTIC_HOSTS: http://opensearch-dc2:9200
+            LOG_ELASTIC_INDEX_NAME: cli-dc2
+            REDIS_PWS_HOST: redis-dc2
+            OS_HOSTS: http://opensearch-dc2:9200
+
+    redis-dc2:
+        image: redis:8.0.3
+        container_name: redis-dc2
+        depends_on: [ redis-dc1 ]
+        command:
+          [
+              "redis-server",
+              "--appendonly", "yes"
+          ]
+        volumes:
+            - redis-dc2-data:/data
+        networks: [ dc2-network, global-network ]
+
+    opensearch-dc2:
+        image: opensearchproject/opensearch:2.19.0
+        container_name: opensearch-dc2
+        environment:
+            - cluster.name=dc2_cluster
+            - discovery.type=single-node
+            - bootstrap.memory_lock=true
+            - "DISABLE_SECURITY_PLUGIN=true"
+            - OPENSEARCH_INITIAL_ADMIN_PASSWORD=${OS_PASSWORD}
+            - DISABLE_SECURITY_DASHBOARDS_PLUGIN=true
+        volumes:
+            - opensearch-dc2-data:/usr/share/open_search/data
+        networks: [ dc2-network ]
+
+    nginx-balancer:
+        build:
+            context: nginx
+            dockerfile: Dockerfile
+        container_name: nginx-balancer
+        depends_on: [
+            angie-dc1,
+            angie-dc2
+        ]
+        ports:
+            - "80:80"
+            - "443:443"
+            - "8443:8443"
+        networks: [ global-network ]
+
+    # -------------------
+    # Centralized Metrics
+    # -------------------
+    prometheus:
+        image: prom/prometheus:latest
+        container_name: prometheus
+        volumes:
+            - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+        ports:
+            - "9090:9090"
+        networks:
+            - global-network
+
+    grafana:
+        image: grafana/grafana:latest
+        container_name: grafana
+        environment:
+            - GF_SECURITY_ADMIN_USER=${GF_SECURITY_ADMIN_USER}
+            - GF_SECURITY_ADMIN_PASSWORD=${GF_SECURITY_ADMIN_PASSWORD}
+            - GF_USERS_ALLOW_SIGN_UP=false
+        ports:
+            - "3000:3000"
+        volumes:
+            - ./grafana/provisioning:/etc/grafana/provisioning
+        depends_on:
+            - prometheus
+        networks:
+            - global-network
+
+networks:
+    global-network:
+        name: global-network
+        driver: bridge
+    dc1-network:
+        driver: bridge
+    dc2-network:
+        driver: bridge
+
+volumes:
+    postgres-global-data:
+    opensearch-dc1-data:
+    opensearch-dc2-data:
+    redis-dc1-data:
+    redis-dc2-data:
+    angie_pages_cache-dc1:
+    angie_pages_cache-dc2:

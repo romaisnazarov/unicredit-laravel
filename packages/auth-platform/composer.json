@@ -1,0 +1,15 @@
+{
+    "name": "tech/auth-platform",
+    "type": "library",
+    "autoload": {
+        "psr-4": {
+            "Tech\\Auth\\Platform": "src/"
+        }
+    },
+    "authors": [
+        {
+            "name": "Vlados"
+        }
+    ],
+    "require": {}
+}

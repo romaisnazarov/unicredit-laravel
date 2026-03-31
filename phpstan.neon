@@ -1,0 +1,32 @@
+includes:
+    - vendor/larastan/larastan/extension.neon
+
+parameters:
+
+    paths:
+        - app/
+        - packages/
+
+    # Level 9 is the highest level
+    level: 8
+
+    parallel:
+        maximumNumberOfProcesses: 4
+
+    scanFiles:
+      - _ide_helper_models.php
+
+    excludePaths:
+        - app/Orchid/
+        - vendor/
+        - packages/page-builder/src/Repositories/Pages/PageOpenSearchRepository.php #todo: should be finalized after the module is finalized
+        - **/views/**/*.blade.php #todo: should be started after reworking the format of working with view
+        - packages/icons/repositories/ #todo: will be deleted and the actual package from packagist will be used
+        - packages/nestedset/ #todo: need a lot of time
+        - packages/migrator/ #todo: should be finalized after the module is finalized
+
+    ignoreErrors:
+        -   '#^Call to an undefined method Orchid\\Screen\\Actions\\Button::.*\(\).$#'
+        -   #request->user() - всегда не null в админ. панели
+            message: '#^Cannot access property \$id on App\\Models\\User\|null.$#'
+            path: **/*Screen.php

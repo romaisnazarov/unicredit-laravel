@@ -1,0 +1,191 @@
+map $http_x_forwarded_proto $origin_scheme {
+    default http;
+    https https;
+}
+
+# -------------------------------------------------------------
+# Параметры FastCGI кэша
+# -------------------------------------------------------------
+# - /var/cache/nginx/pages         → путь хранения файлов кэша
+# - levels=1:2                     → структура подкаталогов (улучшает производительность при большом числе файлов)
+# - keys_zone=PAGECACHE:100m       → область памяти для хранения индексов (100Мб)
+# - inactive=3h                    → если 3ч никто не обращался к объекту — он удаляется
+# - max_size=2g                    → общий лимит дискового пространства под кэш
+fastcgi_cache_path /var/cache/nginx/pages levels=1:2 keys_zone=PAGECACHE:100m inactive=3h max_size=1g;
+fastcgi_cache_key "$scheme$request_method$server_name$request_uri";
+
+upstream public_backend {
+    least_conn;
+    server public:9000;
+}
+
+upstream private_backend {
+    least_conn;
+    server private:9000;
+}
+
+server {
+    listen 8080;
+    server_name localhost;
+    root /var/www/app/public;
+    server_tokens off;
+    add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+    add_header Referrer-Policy strict-origin-when-cross-origin always;
+
+    # Health Check
+    location /actuator/health {
+        access_log off;
+        default_type application/json;
+        return 200 '{"status":"healthy"}';
+    }
+
+    index index.php index.html index.htm;
+
+    location / {
+        proxy_set_header Host $host;
+        proxy_set_header X-Real_IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $http_x_forwarded_proto;
+        index  index.php index.html index.htm;
+        try_files $uri $uri/ /index.php?$query_string;
+    }
+
+    error_page  404              /404.html;
+    error_page  500 502 503 504  /50x.html;
+
+    location = /50x.html {
+        root   /var/www/html;
+    }
+
+location ~ \.php$ {
+        fastcgi_split_path_info ^(.+\.php)(/.+)$;
+        fastcgi_pass public_backend;
+        fastcgi_index index.php;
+        fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
+        fastcgi_param HTTP_X_FORWARDED_PROTO $http_x_forwarded_proto;
+        include fastcgi_params;
+
+        # -----------------------------------------------------
+        # Настройки fallback-кэша
+        # -----------------------------------------------------
+        fastcgi_cache PAGECACHE;                         # имя кэша
+        fastcgi_cache_methods GET HEAD;                  # кэшируем только GET/HEAD
+        fastcgi_ignore_headers Cache-Control Expires Set-Cookie;  # игнорируем заголовки из PHP
+
+        fastcgi_cache_valid 200 302 1m;                  # кэшируем успешные ответы на 1 минуту
+        fastcgi_cache_valid 404 1m;                      # кэшируем 404 на 1 минуту
+
+        # отдаём кэш, если backend недоступен
+        fastcgi_cache_use_stale error timeout updating http_500 http_503 invalid_header;
+
+        # при работоспособном backend обновляем кэш в фоне (не мешаем пользователю)
+        fastcgi_cache_background_update on;
+
+        # блокировка параллельного обновления кэша
+        fastcgi_cache_lock on;
+        fastcgi_cache_lock_timeout 3s;
+
+        # -----------------------------------------------------
+        # Отладка (заголовки)
+        # -----------------------------------------------------
+        add_header X-Cache $upstream_cache_status always;    # HIT / MISS / STALE
+        add_header X-Cache-Key $scheme$request_method$server_name$request_uri always;
+    }
+
+    location ~ /\.ht {
+        deny all;
+    }
+
+    # Исключаем /documents/ из обработки статических файлов, чтобы запросы передавались в Laravel
+    location ^~ /documents/ {
+        try_files $uri $uri/ /index.php?$query_string;
+    }
+
+    location ~* \.(jpg|jpeg|png|gif|ico|pdf|woff|woff2|ttf|svg|webp|css|js)$ {
+        add_header Cache-Control "public, max-age=31536000";
+        add_header X-Content-Type-Options "nosniff";
+        log_not_found off;
+    }
+
+    location ~ /\. {
+        deny all;
+    }
+
+    client_max_body_size 32M;
+}
+
+server {
+    listen 8443;
+    server_name localhost;
+    root /var/www/app/public;
+    charset utf-8;
+
+    # Health Check
+    location /actuator/health {
+        access_log off;
+        default_type application/json;
+        return 200 '{"status":"healthy"}';
+    }
+
+    location / {
+        proxy_set_header Host $host;
+        proxy_set_header X-Real_IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $http_x_forwarded_proto;
+        index  index.php index.html index.htm;
+        try_files $uri $uri/ /index.php?$query_string;
+    }
+
+    # Internal Metrics for Prometheus (Private)
+    location /internal-metrics {
+        auth_basic "Prometheus Metrics";
+        auth_basic_user_file /etc/angie/htpasswd/.htpasswd;
+
+        fastcgi_pass private_backend;
+        fastcgi_index index.php;
+        fastcgi_param SCRIPT_FILENAME $document_root/index.php;
+        fastcgi_param PATH_INFO $fastcgi_path_info;
+        fastcgi_param REQUEST_URI $request_uri;
+        fastcgi_param REQUEST_SCHEME https;
+        include fastcgi_params;
+
+        access_log off;
+    }
+
+    error_page 404 /404.html;
+    error_page 500 502 503 504 /50x.html;
+
+    location = /50x.html {
+        root /var/www/html;
+    }
+
+    client_max_body_size 8M;
+
+    location ~ \.php$ {
+        fastcgi_split_path_info ^(.+\.php)(/.+)$;
+        fastcgi_pass private_backend;
+        fastcgi_index index.php;
+        fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
+        fastcgi_param HTTP_X_FORWARDED_PROTO $http_x_forwarded_proto;
+        include fastcgi_params;
+    }
+
+    location ~ /\.ht {
+        deny all;
+    }
+
+    # Исключаем /documents/ из обработки статических файлов, чтобы запросы передавались в Laravel
+    location ^~ /documents/ {
+        try_files $uri $uri/ /index.php?$query_string;
+    }
+
+    location ~* \.(jpg|jpeg|png|gif|ico|pdf|woff|woff2|ttf|svg|webp|css|js)$ {
+        add_header Cache-Control "public, max-age=31536000";
+        add_header X-Content-Type-Options "nosniff";
+        log_not_found off;
+    }
+
+    location ~ /\. {
+        deny all;
+    }
+}

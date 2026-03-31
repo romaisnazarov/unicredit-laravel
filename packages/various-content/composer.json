@@ -1,0 +1,15 @@
+{
+    "name": "tech/various-content",
+    "type": "library",
+    "autoload": {
+        "psr-4": {
+            "Tech\\Various\\Content\\": "src/"
+        }
+    },
+    "authors": [
+        {
+            "name": "Vlados"
+        }
+    ],
+    "require": {}
+}

@@ -1,0 +1,15 @@
+{
+    "name": "tech/history",
+    "type": "library",
+    "autoload": {
+        "psr-4": {
+            "Tech\\History\\": "src/"
+        }
+    },
+    "authors": [
+        {
+            "name": "Vlados"
+        }
+    ],
+    "require": {}
+}

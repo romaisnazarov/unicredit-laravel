@@ -1,0 +1,19 @@
+Пункт,Статус,Источники
+"База Laravel (APP_DEBUG=false, APP_KEY, )",Реализовано,https://cheatsheetseries.owasp.org/cheatsheets/Laravel_Cheat_Sheet.html
+"Cookie ('http_only' => true, 'domain' => null, 'same_site' => 'lax', 'secure' => null, 'lifetime' => 15)",Реализовано,https://cheatsheetseries.owasp.org/cheatsheets/Laravel_Cheat_Sheet.html
+Аутенфикация ,Реализовано,https://cheatsheetseries.owasp.org/cheatsheets/Laravel_Cheat_Sheet.html
+Уязвимости массового назначения,Реализовано,https://cheatsheetseries.owasp.org/cheatsheets/Laravel_Cheat_Sheet.html
+Уязвимости SQL-инъекций,Реализовано,https://cheatsheetseries.owasp.org/cheatsheets/Laravel_Cheat_Sheet.html
+Межсайтовый скриптинг (XSS),Реализовано,https://cheatsheetseries.owasp.org/cheatsheets/Laravel_Cheat_Sheet.html
+Ограничения загрузки файлов,Реализовано,https://cheatsheetseries.owasp.org/cheatsheets/Laravel_Cheat_Sheet.html
+Уязвимости обхода пути,Реализовано,https://cheatsheetseries.owasp.org/cheatsheets/Laravel_Cheat_Sheet.html
+Уязвимости перенаправления,Реализовано,https://cheatsheetseries.owasp.org/cheatsheets/Laravel_Cheat_Sheet.html
+CSRF,Реализовано,https://cheatsheetseries.owasp.org/cheatsheets/Laravel_Cheat_Sheet.html
+Ограничение частоты запросов (Rate limit),Реализовано,https://cheatsheetseries.owasp.org/cheatsheets/Laravel_Cheat_Sheet.html
+X-Frame-Options,Частично реализовано,https://cheatsheetseries.owasp.org/cheatsheets/HTTP_Headers_Cheat_Sheet.html
+X-XSS-Protection,Реализовано,https://cheatsheetseries.owasp.org/cheatsheets/HTTP_Headers_Cheat_Sheet.html
+X-Content-Type-Options,Реализовано,https://cheatsheetseries.owasp.org/cheatsheets/HTTP_Headers_Cheat_Sheet.html
+Referrer-Policy,Частично реализовано,https://cheatsheetseries.owasp.org/cheatsheets/HTTP_Headers_Cheat_Sheet.html
+Strict-Transport-Security (HSTS),Частично реализовано,https://cheatsheetseries.owasp.org/cheatsheets/HTTP_Headers_Cheat_Sheet.html
+Content-Security-Policy (CSP),Частично реализовано,https://cheatsheetseries.owasp.org/cheatsheets/HTTP_Headers_Cheat_Sheet.html
+Docker: запуск процессов от non-root,Не реализовано,https://cheatsheetseries.owasp.org/cheatsheets/Docker_Security_Cheat_Sheet.html

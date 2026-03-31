@@ -1,0 +1,55 @@
+@startuml
+title Модуль Metrics — Схема сбора метрик Laravel + PHP runtime
+
+' --- Компоненты ---
+rectangle "MetricsServiceProvider\n(регистрирует события и слушатели)" as Provider
+rectangle "Система событий Laravel\n(JobProcessed, JobFailed, WorkerStopping)" as EventSystem
+rectangle "MetricsSimulateCommand\n(создание тестовых джоб)" as Simulate
+rectangle "Команда queue:work:with-metrics\n(MetricsWorkerCommand)\nнепрерывная работа воркеров" as WorkerCmd
+rectangle "MetricsPhpStatsCommand\n(сбор PHP runtime метрик)" as PhpStats
+rectangle "MetricsCollector\n(центральное хранилище метрик)" as Collector
+rectangle "Prometheus / Grafana\n(визуализация метрик)" as Dashboard
+rectangle "Redis\n(хранение предыдущих значений памяти для leak detection)" as Redis
+
+' --- Поток метрик от джоб ---
+Simulate --> EventSystem : Диспатч тестовых джоб
+EventSystem --> Provider : Событие JobProcessed / JobFailed
+Provider --> Collector : Сбор метрик по джобам\n(processed_success_total, processed_failed_total, duration_seconds)
+
+' --- Поток метрик от воркеров ---
+WorkerCmd --> Collector : Периодический сбор состояния воркеров\n(active_total, memory_usage_bytes, cpu_percent, uptime_seconds)
+WorkerCmd --> EventSystem : Запуск queue:work, генерация событий джоб
+
+' --- Сбор событий воркеров ---
+EventSystem --> Provider : Событие WorkerStopping
+Provider --> Collector : Уменьшение active_total
+
+' --- Поток метрик PHP runtime ---
+PhpStats --> Collector : Сбор PHP runtime метрик\n(memory_bytes, memory_peak_bytes, gc_runs, gc_collected, gc_roots, memory_leak_suspected)
+PhpStats --> Redis : Сравнение с предыдущим значением памяти для leak detection
+
+' --- Визуализация ---
+Collector --> Dashboard : Экспонирование через /internal-metrics
+
+' --- Легенда ---
+note right of Simulate
+  Симулятор создаёт тестовые джобы
+  Не формирует метрики напрямую
+end note
+
+note right of WorkerCmd
+  Основной процесс воркеров
+  Собирает метрики по состоянию процессов
+end note
+
+note right of PhpStats
+  Команда собирает runtime метрики PHP процессов (php-fpm)
+  Сравнивает текущую память с прошлым значением через Redis
+  Экспонирует их в Collector
+end note
+
+note right of Redis
+  Используется для детекции возможных утечек памяти
+end note
+
+@enduml

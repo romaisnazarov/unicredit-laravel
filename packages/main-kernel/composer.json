@@ -1,0 +1,15 @@
+{
+    "name": "tech/main-kernel",
+    "type": "library",
+    "autoload": {
+        "psr-4": {
+            "Tech\\MainKernel\\": "src/"
+        }
+    },
+    "authors": [
+        {
+            "name": "Vlados"
+        }
+    ],
+    "require": {}
+}

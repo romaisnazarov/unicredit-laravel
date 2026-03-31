@@ -1,0 +1,19 @@
+{
+    "version": "1.0.0",
+    "name": "tech/icons",
+    "type": "library",
+    "autoload": {
+        "psr-4": {
+            "Cat4year\\SvgReuser\\": "./repositories/svg-reuser/src",
+            "Tech\\Icons\\Database\\Factories\\": "database/factories/",
+            "Tech\\Icons\\Database\\Seeders\\": "database/seeders/"
+        }
+    },
+    "authors": [
+        {
+            "name": "Max Cat4year"
+        }
+    ],
+    "require": {
+    }
+}

@@ -1,0 +1,10 @@
+{
+    "name": "tech/metrics",
+    "version": "1.0",
+    "type": "library",
+    "autoload": {
+        "psr-4": {
+            "Tech\\Metrics\\": "src/"
+        }
+    }
+}

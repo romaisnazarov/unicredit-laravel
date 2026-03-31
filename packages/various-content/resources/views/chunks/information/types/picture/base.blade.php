@@ -1,0 +1,2 @@
+<x-picture :attachments="$picture"/>
+

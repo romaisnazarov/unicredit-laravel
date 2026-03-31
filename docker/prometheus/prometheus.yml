@@ -1,0 +1,11 @@
+global:
+  scrape_interval: 5s
+
+scrape_configs:
+  - job_name: 'Unicredit metrics'
+    metrics_path: /internal-metrics
+    basic_auth:
+      username: ${METRICS_USER}
+      password: ${METRICS_PASSWORD}
+    static_configs:
+      - targets: ['unicredit-angie:8443']

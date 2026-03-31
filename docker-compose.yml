@@ -1,0 +1,260 @@
+services:
+    angie:
+        build:
+            context: ./docker/angie
+            dockerfile: Dockerfile
+        container_name: ${DOCKER_PROJECT_NAME}-angie
+        depends_on:
+            - public
+            - private
+            - postgres
+            - opensearch
+        volumes:
+            - ./docker/angie/templates/default.conf.template:/etc/angie/http.d/default.conf
+            - ./docker/angie/angie.conf:/etc/angie/angie.conf
+            - ./docker/angie/ssl:/etc/angie/ssl
+            - ./docker/angie/htpasswd:/etc/angie/htpasswd
+            - ./public:/var/www/app/public
+            - ./storage/app/public:/var/www/app/storage/app/public
+            - angie_pages_cache:/var/cache/nginx/pages
+        healthcheck:
+            test: ["CMD", "curl", "--silent", "--fail", "https://localhost/"]
+            interval: 30s
+            retries: 3
+            timeout: 10s
+            start_period: 10s
+        ports:
+            - "80:8080"
+            - "443:443"
+            - "8443:8443"
+        networks:
+            - backend
+
+    public:
+        build:
+            context: ./docker/php-fpm
+            dockerfile: Dockerfile
+            args:
+                PUID: ${PUID}
+                PGID: ${PGID}
+                APP_ENV: ${APP_ENV}
+                XDEBUG: ${XDEBUG}
+        environment:
+            APP_SCOPE: public
+            DC_NAME: dc1
+            ALL_DC_NAMES: dc1
+        env_file: ".env"
+        container_name: ${DOCKER_PROJECT_NAME}-public
+        expose:
+            - "9000"
+        healthcheck:
+            test: ["CMD", "pgrep", "-f", "php-fpm"]
+            interval: 30s
+            retries: 3
+            timeout: 10s
+            start_period: 10s
+        volumes:
+            - ./docker/php-fpm/www.conf:/usr/local/etc/php-fpm.d/www.conf
+            - ./app:/var/www/app/app
+            - ./bootstrap:/var/www/app/bootstrap
+            - ./config:/var/www/app/config
+            - ./public:/var/www/app/public
+            - ./packages:/var/www/app/packages
+            - ./resources:/var/www/app/resources
+            - ./storage/app/public:/var/www/app/storage/app/public
+            - ./storage/framework:/var/www/app/storage/framework
+            - ./storage/logs:/var/www/app/storage/logs
+            - ./vendor:/var/www/app/vendor
+            - ./artisan:/var/www/app/artisan
+            - ./composer.json:/var/www/app/composer.json
+        networks:
+            - backend
+
+    private:
+        build:
+            context: ./docker/php-fpm
+            dockerfile: Dockerfile
+            args:
+                PUID: ${PUID}
+                PGID: ${PGID}
+                APP_ENV: ${APP_ENV}
+                XDEBUG: ${XDEBUG}
+        environment:
+            APP_SCOPE: private
+            DC_NAME: dc1
+            ALL_DC_NAMES: dc1
+        env_file: ".env"
+        container_name: ${DOCKER_PROJECT_NAME}-private
+        expose:
+            - "9000"
+        healthcheck:
+            test: [ "CMD", "pgrep", "-f", "php-fpm" ]
+            interval: 30s
+            retries: 3
+            timeout: 10s
+            start_period: 10s
+        volumes:
+            - ./docker/php-fpm/www.conf:/usr/local/etc/php-fpm.d/www.conf
+            - ./app:/var/www/app/app
+            - ./bootstrap:/var/www/app/bootstrap
+            - ./bootstrap/cache_private:/var/www/app/bootstrap/cache
+            - ./config:/var/www/app/config
+            - ./public:/var/www/app/public
+            - ./packages:/var/www/app/packages
+            - ./resources:/var/www/app/resources
+            - ./storage/app/public:/var/www/app/storage/app/public
+            - ./storage/framework:/var/www/app/storage/framework
+            - ./storage/logs:/var/www/app/storage/logs
+            - ./vendor:/var/www/app/vendor
+            - ./CHANGELOG.md:/var/www/app/CHANGELOG.md
+        networks:
+            - backend
+
+    queue_worker:
+        build:
+            context: ./docker/php-cli
+            dockerfile: Dockerfile
+            args:
+                PUID: ${PUID}
+                PGID: ${PGID}
+        environment:
+            APP_SCOPE: full
+            DC_NAME: dc1
+            ALL_DC_NAMES: dc1
+        container_name: ${DOCKER_PROJECT_NAME}-queue_worker
+        user: root
+        networks:
+            - backend
+        command: >
+            sh -c "
+              printenv | grep -vE '^(PATH|HOME|PWD|SHLVL|PHP_|GPG_|_)' | sed '/=/!d' > /var/www/app/cron-env &&
+              /usr/sbin/cron -f -L 15 &
+              supervisord -c /etc/supervisor/supervisord.conf -n
+            "
+        volumes:
+            - ./docker/php-cli/supervisor/supervisord.conf:/etc/supervisor/supervisord.conf
+            - ./docker/php-cli/supervisor/conf.d:/etc/supervisor/conf.d
+            - ./app:/var/www/app/app
+            - ./bootstrap:/var/www/app/bootstrap
+            - ./config:/var/www/app/config
+            - ./packages:/var/www/app/packages
+            - ./resources:/var/www/app/resources
+            - ./storage/app/public:/var/www/app/storage/app/public
+            - ./storage/framework:/var/www/app/storage/framework
+            - ./storage/logs:/var/www/app/storage/logs
+            - ./vendor:/var/www/app/vendor
+            - ./artisan:/var/www/app/artisan
+            - ./.env:/var/www/app/.env
+#    для разработки и запуска composer, artisan
+    cli:
+        build:
+            context: ./docker/php-cli
+            dockerfile: Dockerfile
+            args:
+                PUID: ${PUID}
+                PGID: ${PGID}
+        environment:
+            APP_SCOPE: full
+            DC_NAME: dc1
+            ALL_DC_NAMES: dc1
+        container_name: ${DOCKER_PROJECT_NAME}-cli
+        tty: true
+        stdin_open: true
+        volumes:
+            - ./:/var/www/app
+        networks:
+            - backend
+
+    postgres:
+        image: postgres:16.2
+        container_name: ${DOCKER_PROJECT_NAME}-postgresql
+        ports:
+            - "5432:5432"
+        environment:
+            POSTGRES_DB: ${DB_DATABASE}
+            POSTGRES_USER: ${DB_USERNAME}
+            POSTGRES_PASSWORD: ${DB_PASSWORD}
+            PGDATA: "/var/lib/postgresql/data/pgdata"
+        healthcheck:
+            test: ["CMD", "pg_isready", "-U", "${DB_USERNAME}", "-d", "${DB_DATABASE}"]
+            interval: 10s
+            retries: 5
+            timeout: 5s
+            start_period: 15s
+        volumes:
+            - ../docker-data/data/postgres:/var/lib/postgresql/data
+            - ../docker-data/data/postgres/docker-entrypoint-initdb.d:/docker-entrypoint-initdb.d
+        networks:
+            - backend
+
+    redis:
+        image: redis:8.0.3
+        container_name: redis
+        command: [ "redis-server", "--appendonly", "yes" ]
+        ports:
+            - "6379:6379"
+        volumes:
+            - redis-data:/data
+        networks:
+            - backend
+
+    opensearch:
+        image: opensearchproject/opensearch:2.19.0
+        container_name: ${DOCKER_PROJECT_NAME}-opensearch
+        environment:
+            - cluster.name=my_cluster
+            - discovery.type=single-node
+            - bootstrap.memory_lock=true
+            - "DISABLE_SECURITY_PLUGIN=true"
+            - OPENSEARCH_INITIAL_ADMIN_PASSWORD=${OS_PASSWORD}
+            - DISABLE_SECURITY_DASHBOARDS_PLUGIN=true
+
+        volumes:
+            - ../docker-data/data/open_search:/usr/share/open_search/data
+        ports:
+            - "9200:9200"
+        networks:
+            - backend
+
+    prometheus:
+        image: prom/prometheus:latest
+        container_name: ${DOCKER_PROJECT_NAME}-prometheus
+        volumes:
+            - ./docker/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+        ports:
+            - "9090:9090"
+        networks:
+            - backend
+        depends_on:
+            - angie
+
+    grafana:
+        image: grafana/grafana:latest
+        container_name: ${DOCKER_PROJECT_NAME}-grafana
+        environment:
+            - GF_SECURITY_ADMIN_USER=${GF_SECURITY_ADMIN_USER}
+            - GF_SECURITY_ADMIN_PASSWORD=${GF_SECURITY_ADMIN_PASSWORD}
+            - GF_USERS_ALLOW_SIGN_UP=false
+        ports:
+            - "3000:3000"
+        volumes:
+            - ./docker/grafana/provisioning:/etc/grafana/provisioning
+            - ./docker/grafana/dashboards:/var/lib/grafana/dashboards
+        networks:
+            - backend
+        depends_on:
+            - prometheus
+
+networks:
+    backend:
+        driver: bridge
+        name: ${DOCKER_PROJECT_NAME}-backend
+        enable_ipv6: false
+        ipam:
+            config:
+                -   subnet: 2001:db8:1::/64
+                -   subnet: 12.6.0.0/16
+                    gateway: 12.6.0.1
+volumes:
+    redis-data:
+    angie_pages_cache:

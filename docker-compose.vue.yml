@@ -1,0 +1,44 @@
+version: '3.8'
+
+services:
+  vue-app:
+    build:
+      context: .
+      dockerfile: Dockerfile.vue
+      target: production  # Используйте 'development' для разработки
+    container_name: vue-app
+    ports:
+      - "8080:80"  # Для production
+      # - "5173:5173"  # Раскомментируйте для development
+    volumes:
+      # Раскомментируйте для development с hot-reload
+      # - ./:/app
+      # - /app/node_modules
+    restart: unless-stopped
+    networks:
+      - vue-network
+
+  # Development сервер (альтернативный вариант)
+  vue-dev:
+    build:
+      context: .
+      dockerfile: Dockerfile.vue
+      target: development
+    container_name: vue-dev
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./:/app
+      - /app/node_modules
+    environment:
+      - NODE_ENV=development
+    restart: unless-stopped
+    networks:
+      - vue-network
+    profiles:
+      - dev  # Запускается только с флагом --profile dev
+
+networks:
+  vue-network:
+    driver: bridge
+

@@ -1,0 +1,168 @@
+map $http_x_forwarded_proto $origin_scheme {
+    default http;
+    https https;
+}
+
+upstream public_backend {
+    server public-dc2:9000;
+}
+
+upstream private_backend {
+    server private-dc2:9000;
+}
+
+server {
+    listen 8080;
+    server_name localhost;
+    root /var/www/app/public;
+    server_tokens off;
+    add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+    add_header Referrer-Policy strict-origin-when-cross-origin always;
+
+    charset utf-8;
+
+    #Health Check
+    location /actuator/health {
+        access_log off;
+        default_type application/json;
+        return 200 '{"status":"healthy"}';
+    }
+
+    index index.php index.html index.htm;
+
+    location / {
+        proxy_set_header Host $host;
+        proxy_set_header X-Real_IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $http_x_forwarded_proto;
+        index  index.php index.html index.htm;
+        try_files $uri $uri/ /index.php?$query_string;
+    }
+
+    error_page  404              /404.html;
+    error_page  500 502 503 504  /50x.html;
+
+    location = /50x.html {
+        root   /var/www/html;
+    }
+
+    location ~ \.php$ {
+        fastcgi_split_path_info ^(.+\.php)(/.+)$;
+        fastcgi_pass   public_backend;
+        fastcgi_index  index.php;
+        fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
+        fastcgi_param HTTP_X_FORWARDED_PROTO $http_x_forwarded_proto;
+        #fastcgi_param HTTPS on;
+        fastcgi_param REQUEST_SCHEME https;
+        include        fastcgi_params;
+
+        # Увеличиваем буферы для больших заголовков ответа
+        fastcgi_buffer_size 16k;
+        fastcgi_buffers 8 16k;
+        fastcgi_busy_buffers_size 32k;
+        
+        # Увеличиваем таймауты для долгих запросов
+        fastcgi_connect_timeout 120s;
+        fastcgi_send_timeout 120s;
+        fastcgi_read_timeout 120s;
+    }
+
+    location ~ /\.ht {
+        deny all;
+    }
+
+    # Исключаем /documents/ из обработки статических файлов, чтобы запросы передавались в Laravel
+    location ^~ /documents/ {
+        try_files $uri $uri/ /index.php?$query_string;
+    }
+
+    location ~* \.(jpg|jpeg|png|gif|ico|pdf|woff|woff2|ttf|svg|webp|css|js)$ {
+        add_header Cache-Control "public, max-age=31536000";
+        add_header X-Content-Type-Options "nosniff";
+        log_not_found off;
+    }
+
+    location ~ /\. {
+        deny all;
+    }
+
+    client_max_body_size 32M;
+}
+
+server {
+    listen 8443;
+    server_name localhost;
+    root /var/www/app/public;
+
+    charset utf-8;
+    #Health Check
+    location /actuator/health {
+       access_log off;
+       default_type application/json;
+       return 200 '{"status":"healthy"}';
+    }
+
+    # Исключаем /documents/ из обработки статических файлов, чтобы запросы передавались в Laravel
+    location ^~ /documents/ {
+        try_files $uri $uri/ /index.php?$query_string;
+    }
+
+    # Статические файлы для админки - не кэшируем
+    location ~* \.(jpg|jpeg|png|gif|ico|pdf|woff|woff2|ttf|svg|webp|css|js)$ {
+        expires off;
+        add_header Cache-Control "no-cache, no-store, must-revalidate, max-age=0, Pragma=no-cache";
+        add_header Pragma "no-cache";
+        add_header Expires "0";
+        add_header X-Content-Type-Options "nosniff";
+        # Убрать ETag и Last-Modified, чтобы браузер не использовал их для кэширования
+        add_header ETag "";
+        access_log off;
+        log_not_found off;
+    }
+
+    location / {
+        proxy_set_header Host $host;
+        proxy_set_header X-Real_IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $http_x_forwarded_proto;
+        index  index.php index.html index.htm;
+        try_files $uri $uri/ /index.php?$query_string;
+    }
+
+    error_page  404              /404.html;
+
+    error_page   500 502 503 504  /50x.html;
+    location = /50x.html {
+        root   /var/www/html;
+    }
+
+    client_max_body_size 8M;
+
+    location ~ \.php$ {
+        fastcgi_split_path_info ^(.+\.php)(/.+)$;
+        fastcgi_pass   private_backend;
+        fastcgi_index  index.php;
+        fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
+        fastcgi_param HTTP_X_FORWARDED_PROTO $http_x_forwarded_proto;
+        #fastcgi_param  HTTPS $https;
+        include        fastcgi_params;
+
+        # Увеличиваем буферы для больших заголовков ответа
+        fastcgi_buffer_size 16k;
+        fastcgi_buffers 8 16k;
+        fastcgi_busy_buffers_size 32k;
+        
+        # Увеличиваем таймауты для долгих запросов
+        fastcgi_connect_timeout 120s;
+        fastcgi_send_timeout 120s;
+        fastcgi_read_timeout 120s;
+    }
+
+    location ~ /\.ht {
+        deny all;
+    }
+
+    location ~ /\. {
+        deny all;
+    }
+}

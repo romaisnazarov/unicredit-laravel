@@ -1,0 +1,131 @@
+{
+    "id": null,
+    "uid": "unicredit-metrics",
+    "title": "Unicredit Metrics",
+    "timezone": "browser",
+    "schemaVersion": 36,
+    "version": 2,
+    "panels": [
+        {
+            "title": "Jobs Processed: Success vs Failed",
+            "type": "graph",
+            "gridPos": { "x": 0, "y": 0, "w": 24, "h": 8 },
+            "targets": [
+                {
+                    "expr": "job_processed_success_total",
+                    "legendFormat": "✅ {{job}} / {{queue}}",
+                    "refId": "A"
+                },
+                {
+                    "expr": "job_processed_failed_total",
+                    "legendFormat": "❌ {{job}} / {{queue}}",
+                    "refId": "B"
+                }
+            ],
+            "lines": true,
+            "linewidth": 2,
+            "fill": 1,
+            "yaxes": [
+                { "format": "short", "label": "Jobs Count", "min": 0 },
+                { "format": "short" }
+            ],
+            "tooltip": { "shared": true, "sort": 0 }
+        },
+        {
+            "title": "Job Duration (p95) per Job",
+            "type": "graph",
+            "gridPos": { "x": 0, "y": 8, "w": 24, "h": 8 },
+            "targets": [
+                {
+                    "expr": "histogram_quantile(0.95, sum(rate(job_duration_seconds_bucket[5m])) by (le, job, queue, status))",
+                    "legendFormat": "{{job}} / {{queue}} / {{status}}",
+                    "refId": "C"
+                }
+            ],
+            "lines": true,
+            "linewidth": 2,
+            "fill": 1,
+            "yaxes": [
+                { "format": "s", "label": "Seconds", "min": 0 },
+                { "format": "short" }
+            ],
+            "tooltip": { "shared": true }
+        },
+        {
+            "title": "Worker Uptime",
+            "type": "graph",
+            "gridPos": { "x": 0, "y": 16, "w": 24, "h": 8 },
+            "targets": [
+                {
+                    "expr": "worker_uptime_seconds",
+                    "legendFormat": "{{worker_id}} / {{worker}}",
+                    "refId": "D"
+                }
+            ],
+            "lines": true,
+            "linewidth": 2,
+            "fill": 0,
+            "yaxes": [
+                { "format": "m", "label": "Minutes", "min": 0 },
+                { "format": "short" }
+            ]
+        },
+        {
+            "title": "Worker Memory Usage",
+            "type": "graph",
+            "gridPos": { "x": 0, "y": 24, "w": 24, "h": 8 },
+            "targets": [
+                {
+                    "expr": "worker_memory_usage_bytes / 1024 / 1024",
+                    "legendFormat": "{{worker_id}} / {{worker}}",
+                    "refId": "E"
+                }
+            ],
+            "lines": true,
+            "linewidth": 2,
+            "fill": 0,
+            "yaxes": [
+                { "format": "MB", "label": "Memory", "min": 0 },
+                { "format": "short" }
+            ]
+        },
+        {
+            "title": "Worker CPU Usage",
+            "type": "graph",
+            "gridPos": { "x": 0, "y": 32, "w": 24, "h": 8 },
+            "targets": [
+                {
+                    "expr": "worker_cpu_percent",
+                    "legendFormat": "{{worker_id}} / {{worker}}",
+                    "refId": "F"
+                }
+            ],
+            "lines": true,
+            "linewidth": 2,
+            "fill": 0,
+            "yaxes": [
+                { "format": "percent", "label": "CPU %", "min": 0, "max": 100 },
+                { "format": "short" }
+            ]
+        },
+        {
+            "title": "Pending Jobs per Queue",
+            "type": "graph",
+            "gridPos": { "x": 0, "y": 40, "w": 24, "h": 6 },
+            "targets": [
+                {
+                    "expr": "job_pending_total",
+                    "legendFormat": "{{queue}}",
+                    "refId": "G"
+                }
+            ],
+            "lines": true,
+            "linewidth": 2,
+            "fill": 1,
+            "yaxes": [
+                { "format": "short", "label": "Pending Jobs", "min": 0 },
+                { "format": "short" }
+            ]
+        }
+    ]
+}

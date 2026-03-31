@@ -1,0 +1,190 @@
+{
+    "name": "zaryad/unicredit",
+    "type": "project",
+    "description": "Unicredit PWA",
+    "keywords": [
+        "laravel"
+    ],
+    "license": "MIT",
+    "require": {
+        "php": "^8.4",
+        "ext-dom": "*",
+        "ext-ldap": "*",
+        "ext-redis": "*",
+        "ext-simplexml": "*",
+        "ext-sockets": "*",
+        "ext-zip": "*",
+        "directorytree/ldaprecord-laravel": "^3.4.2",
+        "enshrined/svg-sanitize": "^0.21.0",
+        "knuckleswtf/scribe": "^5.3.0",
+        "laravel/framework": "^12.25",
+        "laravel/tinker": "^2.10.1",
+        "lphilippo/laravel-castable-form-request": "^0.3.3",
+        "namoshek/laravel-redis-sentinel": "^1.1.0",
+        "nicoverbruggen/image-generator": "^3.0",
+        "orchid/platform": ">=14.52",
+        "pdphilip/opensearch": "^3.0.3",
+        "phpoffice/phpspreadsheet": "^4.5.0",
+        "predis/predis": "^3.2.0",
+        "promphp/prometheus_client_php": "^2.14",
+        "socialiteproviders/keycloak": "^5.3",
+        "tech/atm-offices": "1.0",
+        "tech/icons": "^1.0",
+        "tech/metrics": "1.0",
+        "tech/model-action": "1.0"
+    },
+    "require-dev": {
+        "barryvdh/laravel-debugbar": "^3.16.0",
+        "barryvdh/laravel-ide-helper": ">=3.6.0",
+        "dg/bypass-finals": "^1.9",
+        "fakerphp/faker": "^1.24.1",
+        "larastan/larastan": "^3.6.1",
+        "laravel/pail": "^1.2.3",
+        "laravel/pint": "^1.24.0",
+        "laravel/sail": "^1.44.0",
+        "mockery/mockery": "^1.6.12",
+        "nunomaduro/collision": "^8.8.2",
+        "phpunit/phpunit": "^12.3.6",
+        "spatie/laravel-ignition": "^2.9.1"
+    },
+    "autoload": {
+        "psr-4": {
+            "App\\": "app/",
+            "Database\\Factories\\": "database/factories/",
+            "Database\\Seeders\\": "database/seeders/",
+            "Tech\\MainKernel\\": "packages/main-kernel/src",
+            "Tech\\Page\\Builder\\": "packages/page-builder/src",
+            "Tech\\History\\": "packages/history/src",
+            "My\\Module\\Nestedset\\": "packages/nestedset/src",
+            "Tech\\Various\\Content\\": "packages/various-content/src",
+            "Tech\\Migrator\\": "packages/migrator/src",
+            "Tech\\Icons\\": "packages/icons/src",
+            "Tech\\Exchange\\Rates\\": "packages/exchange-rates/src",
+            "Tech\\Monitor\\": "packages/monitor/src",
+            "Tech\\Auth\\Platform\\": "packages/auth-platform/src"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Tests\\": "tests/",
+            "Tech\\Exchange\\Rates\\Tests\\": "packages/exchange-rates/tests",
+            "Tech\\Main\\Kernel\\Tests\\": "packages/main-kernel/tests"
+        }
+    },
+    "repositories": [
+        {
+            "type": "path",
+            "url": "packages/*"
+        },
+        {
+            "type": "path",
+            "url": "packages/icons/repositories/svg-reuser"
+        },
+        {
+            "type": "path",
+            "url": "packages/model-action",
+            "options": {
+                "symlink": false
+            }
+        },
+        {
+            "type": "path",
+            "url": "packages/atm-offices"
+        },
+        {
+            "type": "composer",
+            "url": "https://artifactory.intranet/artifactory/api/composer/php-virtual",
+            "options": {
+                "ssl": {
+                    "verify_peer": false
+                }
+            }
+        },
+        {
+            "type": "composer",
+            "url": "https://artifactory.intranet/artifactory/api/composer/php-asset-packagist",
+            "options": {
+                "ssl": {
+                    "verify_peer": false
+                }
+            }
+        },
+        {
+            "type": "composer",
+            "url": "https://artifactory.intranet/artifactory/api/composer/php-packagist",
+            "options": {
+                "ssl": {
+                    "verify_peer": false
+                }
+            }
+        },
+        {
+            "packagist": false
+        }
+    ],
+    "scripts": {
+        "post-autoload-dump": [
+            "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
+            "@php artisan package:discover --ansi"
+        ],
+        "post-install-cmd": [
+            "@php artisan route:clear",
+            "@php artisan optimize:clear"
+        ],
+        "post-update-cmd": [
+            "@php artisan route:clear",
+            "@php artisan optimize:clear",
+            "@php artisan vendor:publish --tag=laravel-assets --ansi --force",
+            "@php artisan orchid:publish --ansi",
+            "@php artisan view:clear"
+        ],
+        "post-root-package-install": [
+            "@php -r \"file_exists('.env') || copy('.env.example', '.env');\""
+        ],
+        "post-create-project-cmd": [
+            "@php artisan key:generate --ansi"
+        ],
+        "ide": [
+            "@php artisan ide-helper:generate",
+            "@php artisan ide-helper:models -N -M",
+            "@php artisan ide-helper:meta"
+        ],
+        "pint": [
+            "./vendor/bin/pint -v"
+        ],
+        "phpstan": [
+            "./vendor/bin/phpstan analyse"
+        ],
+        "phpstanfull": [
+            "./vendor/bin/phpstan clear-result-cache && composer phpstan"
+        ],
+        "lint": [
+            "@ide",
+            "@pint"
+        ],
+        "prepare": [
+            "@ide",
+            "@pint",
+            "@phpstan"
+        ]
+    },
+    "extra": {
+        "laravel": {
+            "dont-discover": [
+                "orchid/platform"
+            ]
+        }
+    },
+    "config": {
+        "optimize-autoloader": true,
+        "preferred-install": "dist",
+        "sort-packages": true,
+        "bump-after-update": true,
+        "allow-plugins": {
+            "pestphp/pest-plugin": true,
+            "php-http/discovery": true
+        }
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}

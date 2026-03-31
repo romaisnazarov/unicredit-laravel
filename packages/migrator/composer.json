@@ -1,0 +1,15 @@
+{
+    "name": "tech/migrator",
+    "type": "library",
+    "autoload": {
+        "psr-4": {
+            "Tech\\Migrator\\": "src/"
+        }
+    },
+    "authors": [
+        {
+            "name": "Vlados"
+        }
+    ],
+    "require": {}
+}

@@ -1,0 +1,69 @@
+{
+    "uid": "php-processes-metrics",
+    "title": "PHP Processes Metrics",
+    "timezone": "browser",
+    "schemaVersion": 36,
+    "version": 1,
+    "panels": [
+        {
+            "title": "Memory Usage",
+            "type": "graph",
+            "gridPos": {"x":0,"y":0,"w":24,"h":6},
+            "targets": [{"expr":"php_runtime_memory_usage_bytes","legendFormat":"{{container}} / {{dc}}","refId":"A"}],
+            "lines": true,
+            "linewidth": 2,
+            "fill": 1,
+            "yaxes":[{"format":"bytes","label":"Bytes","min":0},{"format":"short"}]
+        },
+        {
+            "title": "Memory Peak",
+            "type": "graph",
+            "gridPos": {"x":0,"y":6,"w":24,"h":6},
+            "targets": [{"expr":"php_runtime_memory_peak_bytes","legendFormat":"{{container}} / {{dc}}","refId":"B"}],
+            "lines": true,
+            "linewidth": 2,
+            "fill": 1,
+            "yaxes":[{"format":"bytes","label":"Bytes","min":0},{"format":"short"}]
+        },
+        {
+            "title": "Memory Leak Suspected",
+            "type": "graph",
+            "gridPos": {"x":0,"y":12,"w":24,"h":4},
+            "targets": [{"expr":"php_runtime_memory_leak_suspected","legendFormat":"{{container}} / {{dc}}","refId":"C"}],
+            "lines": true,
+            "linewidth": 2,
+            "fill": 0,
+            "yaxes":[{"format":"short","label":"Leak Suspected","min":0,"max":1},{"format":"short"}]
+        },
+        {
+            "title": "GC Runs",
+            "type": "graph",
+            "gridPos": {"x":0,"y":16,"w":24,"h":4},
+            "targets": [{"expr":"php_runtime_gc_runs","legendFormat":"{{container}} / {{dc}}","refId":"D"}],
+            "lines": true,
+            "linewidth": 2,
+            "fill": 0,
+            "yaxes":[{"format":"short","label":"GC Runs","min":0},{"format":"short"}]
+        },
+        {
+            "title": "GC Collected",
+            "type": "graph",
+            "gridPos": {"x":0,"y":20,"w":24,"h":4},
+            "targets": [{"expr":"php_runtime_gc_collected","legendFormat":"{{container}} / {{dc}}","refId":"E"}],
+            "lines": true,
+            "linewidth": 2,
+            "fill": 0,
+            "yaxes":[{"format":"short","label":"GC Collected","min":0},{"format":"short"}]
+        },
+        {
+            "title": "GC Roots",
+            "type": "graph",
+            "gridPos": {"x":0,"y":24,"w":24,"h":4},
+            "targets": [{"expr":"php_runtime_gc_roots","legendFormat":"{{container}} / {{dc}}","refId":"F"}],
+            "lines": true,
+            "linewidth": 2,
+            "fill": 0,
+            "yaxes":[{"format":"short","label":"GC Roots","min":0},{"format":"short"}]
+        }
+    ]
+}

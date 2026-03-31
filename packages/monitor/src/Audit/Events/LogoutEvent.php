@@ -1,0 +1,18 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tech\Monitor\Audit\Events;
+
+use Tech\Monitor\Audit\AbstractAuditEvent;
+
+class LogoutEvent extends AbstractAuditEvent
+{
+    public function __construct(string $userName)
+    {
+        parent::__construct([
+            'action' => 'logout',
+            'userName' => $userName,
+        ]);
+    }
+}

@@ -1,0 +1,33 @@
+upstream public_backend {
+    server angie-dc1:8080 weight=5;
+    server angie-dc2:8080 weight=5;
+}
+
+upstream private_backend {
+    server angie-dc1:8443 weight=5;
+    server angie-dc2:8443 weight=5;
+}
+
+server {
+    listen 80;
+    server_name _;
+
+    location / {
+
+        proxy_pass http://public_backend;
+        include proxy_params;
+    }
+}
+
+server {
+    listen 8443;
+    server_name _;
+
+    client_max_body_size 32m;
+
+    location / {
+        proxy_pass http://private_backend;
+        include proxy_params;
+    }
+}
+
